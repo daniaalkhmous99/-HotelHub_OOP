@@ -16,4 +16,10 @@ public class CheckedInState extends AbstractBookingState {
         booking.getRoom().setStatus(RoomStatus.DIRTY);
         booking.setState(new CheckedOutState());
     }
+
+    @Override
+    public void undoCheckIn(Booking booking) {
+        booking.getRoom().setStatus(RoomStatus.AVAILABLE);
+        booking.setState(new ConfirmedState());
+    }
 }

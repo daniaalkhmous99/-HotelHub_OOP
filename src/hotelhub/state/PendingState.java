@@ -23,4 +23,9 @@ public class PendingState extends AbstractBookingState {
     public void cancel(Booking booking) {
         booking.setState(new CancelledState());   // nothing to refund
     }
+
+    @Override
+    public void undoCreate(Booking booking) {
+        // allowed: an unpaid booking can be taken back (the command removes it from the repository)
+    }
 }
