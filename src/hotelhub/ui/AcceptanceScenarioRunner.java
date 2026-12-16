@@ -9,6 +9,7 @@ import hotelhub.model.BookingBuilder;
 import hotelhub.model.Email;
 import hotelhub.model.Guest;
 import hotelhub.model.MembershipLevel;
+import hotelhub.model.Money;
 import hotelhub.model.Room;
 import hotelhub.service.BookingService;
 
@@ -28,6 +29,7 @@ public class AcceptanceScenarioRunner {
 
         runPricing();
         runPayments();
+        runRefunds();
 
         System.out.println();
         System.out.println("RESULT: " + passed + " of " + total + " scenarios passed");
@@ -107,6 +109,44 @@ public class AcceptanceScenarioRunner {
                 y2.getStatus().toString());
     }
 
+    // ----- Cancellations and refunds: R1 to R5 -----
+
+    private void runRefunds() {
+        System.out.println();
+        System.out.println("===== CANCELLATIONS AND REFUNDS =====");
+
+        // booking P1 (paid, check-in 10 March) cancelled on different days
+        refundOfP1("R1", "P1 cancelled on 1 March (9 days before)", date(2026, 3, 1), "174.00");
+        refundOfP1("R2", "P1 cancelled on 6 March (4 days before)", date(2026, 3, 6), "87.00");
+        refundOfP1("R3", "P1 cancelled on 9 March (1 day before)", date(2026, 3, 9), "0.00");
+
+        // R4: P3 is a GOLD booking, cancelled 1 day before check-in (1 July)
+        HotelSystem system4 = systemFactory.create(fixedClock(date(2026, 6, 30)));
+        Booking p3 = book(system4, guest("Lina", MembershipLevel.GOLD), 301,
+                date(2026, 7, 1), date(2026, 7, 9), false, true, true);
+        system4.getBookingService().pay(p3.getId());
+        Money refund4 = system4.getBookingService().cancel(p3.getId());
+        check("R4", "P3 (GOLD) cancelled 1 day before check-in", "1702.56", refund4.toString());
+
+        // R5: a PENDING (unpaid) booking
+        HotelSystem system5 = systemFactory.create(fixedClock(date(2026, 3, 1)));
+        Booking unpaid = book(system5, guest("Ahmad", MembershipLevel.REGULAR), 101,
+                date(2026, 3, 10), date(2026, 3, 13), false, false, false);
+        Money refund5 = system5.getBookingService().cancel(unpaid.getId());
+        check("R5", "A PENDING (unpaid) booking is cancelled", "CANCELLED, refund 0.00",
+                unpaid.getStatus() + ", refund " + refund5);
+    }
+
+    // pays booking P1 and cancels it on the given day, then checks the refund
+    private void refundOfP1(String id, String scenario, LocalDate today, String expectedRefund) {
+        HotelSystem system = systemFactory.create(fixedClock(today));
+        Booking p1 = book(system, guest("Ahmad", MembershipLevel.REGULAR), 101,
+                date(2026, 3, 10), date(2026, 3, 13), false, false, false);
+        system.getBookingService().pay(p1.getId());
+        Money refund = system.getBookingService().cancel(p1.getId());
+        check(id, scenario, expectedRefund, refund.toString());
+    }
+
     // ----- helpers -----
 
     private void check(String id, String scenario, String expected, String actual) {
@@ -121,8 +161,12 @@ public class AcceptanceScenarioRunner {
     }
 
     private Clock fixedClock() {
+        return fixedClock(date(2026, 1, 1));
+    }
+
+    private Clock fixedClock(LocalDate today) {
         ZoneId zone = ZoneId.systemDefault();
-        return Clock.fixed(date(2026, 1, 1).atStartOfDay(zone).toInstant(), zone);
+        return Clock.fixed(today.atStartOfDay(zone).toInstant(), zone);
     }
 
     private LocalDate date(int year, int month, int day) {
