@@ -45,10 +45,25 @@ import hotelhub.service.ReportService;
 
 public class Main {
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
+        HotelSystem system = buildSystem(Clock.systemDefaultZone());
 
-        // ----- infrastructure (only Main creates the concrete objects) -----
-        Clock clock = Clock.systemDefaultZone();
+        // ----- menus -----
+        ConsoleInput input = new ConsoleInput();
+        ReceptionistMenu receptionistMenu = new ReceptionistMenu(input, system.getBookingService(),
+                system.getHousekeepingService(), system.getRoomRepository(),
+                system.getBookingRepository(), system.getCommandHistory());
+        HousekeepingMenu housekeepingMenu = new HousekeepingMenu(input, system.getHousekeepingService());
+        ManagerMenu managerMenu = new ManagerMenu(input, system.getPriceService(),
+                system.getBookingService(), system.getReportService(),
+                system.getStandardPolicy(), system.getRamadanPolicy(),
+                system.getPayFast(), system.getGlobalPay());
+
+        new MainMenu(input, receptionistMenu, housekeepingMenu, managerMenu).run();
+    }
+
+    // builds a complete, fresh system. Only Main creates the concrete objects.
+    private static HotelSystem buildSystem(Clock clock) {
         InMemoryBookingRepository bookingRepository = new InMemoryBookingRepository();
         InMemoryRoomRepository roomRepository = new InMemoryRoomRepository();
         InMemoryHousekeepingTaskRepository taskRepository = new InMemoryHousekeepingTaskRepository();
@@ -60,8 +75,12 @@ public class Main {
         factories.put("DOUBLE", new DoubleRoomFactory());
         factories.put("SUITE", new SuiteRoomFactory());
         RoomLoader roomLoader = new RoomLoader(factories);
-        for (Room room : roomLoader.load("rooms.txt")) {
-            roomRepository.add(room);
+        try {
+            for (Room room : roomLoader.load("rooms.txt")) {
+                roomRepository.add(room);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot read rooms.txt: " + e.getMessage());
         }
 
         // ----- observers -----
@@ -94,14 +113,8 @@ public class Main {
         ReportService reportService = new ReportService(bookingRepository, roomRepository);
         CommandHistory commandHistory = new CommandHistory(auditLog);
 
-        // ----- menus -----
-        ConsoleInput input = new ConsoleInput();
-        ReceptionistMenu receptionistMenu = new ReceptionistMenu(input, bookingService,
-                housekeepingService, roomRepository, bookingRepository, commandHistory);
-        HousekeepingMenu housekeepingMenu = new HousekeepingMenu(input, housekeepingService);
-        ManagerMenu managerMenu = new ManagerMenu(input, priceService, bookingService, reportService,
+        return new HotelSystem(bookingService, priceService, housekeepingService, reportService,
+                commandHistory, roomRepository, bookingRepository, auditLog,
                 standardPolicy, ramadanPolicy, payFast, globalPay);
-
-        new MainMenu(input, receptionistMenu, housekeepingMenu, managerMenu).run();
     }
 }
