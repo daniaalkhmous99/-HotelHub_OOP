@@ -56,6 +56,24 @@ public class Booking {
         state.markNoShow(this, today);
     }
 
+    // ----- undo actions (used by the Command pattern) -----
+
+    public void undoCreate() {
+        state.undoCreate(this);
+    }
+
+    public void undoCheckIn() {
+        state.undoCheckIn(this);
+    }
+
+    public void undoCheckOut() {
+        state.undoCheckOut(this);
+    }
+
+    public void undoCancel() {
+        state.undoCancel(this);
+    }
+
     // ----- getters and setters -----
 
     public int getId() { return id; }

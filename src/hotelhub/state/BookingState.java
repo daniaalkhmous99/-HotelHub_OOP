@@ -22,4 +22,14 @@ public interface BookingState {
 
     // does a booking in this state keep its room reserved?
     boolean blocksRoom();
+
+    // ----- undo operations (used by the Command pattern) -----
+
+    void undoCreate(Booking booking);
+
+    void undoCheckIn(Booking booking);
+
+    void undoCheckOut(Booking booking);
+
+    void undoCancel(Booking booking);
 }

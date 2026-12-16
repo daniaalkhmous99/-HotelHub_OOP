@@ -28,4 +28,9 @@ public class HousekeepingService {
         }
         throw new InvalidStateTransitionException("Room " + roomNumber + " has no pending cleaning task");
     }
+
+    // used when a check-out is undone: the cleaning task is no longer needed
+    public void removeTask(int bookingId) {
+        taskRepository.removeByBookingId(bookingId);
+    }
 }

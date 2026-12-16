@@ -122,4 +122,25 @@ public class BookingService {
         booking.markNoShow(LocalDate.now(clock));
         publisher.publish(new BookingEvent(booking, BookingEventType.NO_SHOW));
     }
+
+    // ----- undo operations (used by the Command pattern) -----
+    // the booking's state decides if the undo is allowed, otherwise it throws
+
+    public void undoCreate(int bookingId) {
+        Booking booking = findBooking(bookingId);
+        booking.undoCreate();
+        bookingRepository.remove(bookingId);
+    }
+
+    public void undoCheckIn(int bookingId) {
+        findBooking(bookingId).undoCheckIn();
+    }
+
+    public void undoCheckOut(int bookingId) {
+        findBooking(bookingId).undoCheckOut();
+    }
+
+    public void undoCancel(int bookingId) {
+        findBooking(bookingId).undoCancel();
+    }
 }
