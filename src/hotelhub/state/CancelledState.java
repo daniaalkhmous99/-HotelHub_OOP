@@ -8,4 +8,9 @@ public class CancelledState extends AbstractBookingState {
     public BookingStatus getStatus() {
         return BookingStatus.CANCELLED;
     }
+
+    @Override
+    public boolean blocksRoom() {
+        return false;
+    }
 }

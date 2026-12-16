@@ -19,4 +19,7 @@ public interface BookingState {
     void cancel(Booking booking);
 
     void markNoShow(Booking booking, LocalDate today);
+
+    // does a booking in this state keep its room reserved?
+    boolean blocksRoom();
 }

@@ -33,6 +33,11 @@ public abstract class AbstractBookingState implements BookingState {
         throw notAllowed("mark as no-show");
     }
 
+    @Override
+    public boolean blocksRoom() {
+        return true;
+    }
+
     private InvalidStateTransitionException notAllowed(String action) {
         return new InvalidStateTransitionException(
                 "Cannot " + action + " a booking that is " + getStatus());

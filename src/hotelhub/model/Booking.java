@@ -80,4 +80,9 @@ public class Booking {
     public BookingStatus getStatus() {
         return state.getStatus();
     }
+
+    // does this booking keep its room reserved?
+    public boolean blocksRoom() {
+        return state.blocksRoom();
+    }
 }
