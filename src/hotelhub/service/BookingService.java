@@ -104,4 +104,22 @@ public class BookingService {
         publisher.publish(new BookingEvent(booking, BookingEventType.CANCELLED));
         return refund;
     }
+
+    public void checkIn(int bookingId) {
+        Booking booking = findBooking(bookingId);
+        booking.checkIn(LocalDate.now(clock));
+        publisher.publish(new BookingEvent(booking, BookingEventType.CHECKED_IN));
+    }
+
+    public void checkOut(int bookingId) {
+        Booking booking = findBooking(bookingId);
+        booking.checkOut();
+        publisher.publish(new BookingEvent(booking, BookingEventType.CHECKED_OUT));
+    }
+
+    public void markNoShow(int bookingId) {
+        Booking booking = findBooking(bookingId);
+        booking.markNoShow(LocalDate.now(clock));
+        publisher.publish(new BookingEvent(booking, BookingEventType.NO_SHOW));
+    }
 }
