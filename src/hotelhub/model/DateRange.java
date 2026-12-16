@@ -36,4 +36,9 @@ public final class DateRange {
     public boolean overlaps(DateRange other) {
         return checkIn.isBefore(other.checkOut) && other.checkIn.isBefore(checkOut);
     }
+    
+    @Override
+    public String toString() {
+        return checkIn + " to " + checkOut;
+    }
 }
