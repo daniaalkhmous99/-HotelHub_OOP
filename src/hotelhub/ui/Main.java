@@ -26,6 +26,8 @@ import hotelhub.notification.SmsNotificationListener;
 import hotelhub.payment.GlobalPayAdapter;
 import hotelhub.payment.PayFastAdapter;
 import hotelhub.payment.PaymentGateway;
+import hotelhub.pricing.PricingPolicy;
+import hotelhub.pricing.RamadanOfferPolicy;
 import hotelhub.pricing.StandardPricingPolicy;
 import hotelhub.refund.FullRefundPolicy;
 import hotelhub.refund.GoldRefundPolicy;
@@ -73,6 +75,10 @@ public class Main {
         PaymentGateway payFast = new PayFastAdapter(new PayFastClient(), "payfast-key");
         PaymentGateway globalPay = new GlobalPayAdapter(new GlobalPayGateway(), "globalpay-token");
 
+        // ----- pricing policies (the hotel starts with Standard) -----
+        PricingPolicy standardPolicy = new StandardPricingPolicy();
+        PricingPolicy ramadanPolicy = new RamadanOfferPolicy();
+
         // ----- refund policies: Gold is checked first -----
         RefundCalculator refundCalculator = new RefundCalculator(List.of(
                 new GoldRefundPolicy(),
@@ -81,16 +87,21 @@ public class Main {
                 new NoRefundPolicy()));
 
         // ----- services -----
-        PriceService priceService = new PriceService(new StandardPricingPolicy());
+        PriceService priceService = new PriceService(standardPolicy);
         BookingService bookingService = new BookingService(bookingRepository, priceService,
                 publisher, payFast, refundCalculator, clock);
         HousekeepingService housekeepingService = new HousekeepingService(taskRepository);
         ReportService reportService = new ReportService(bookingRepository, roomRepository);
         CommandHistory commandHistory = new CommandHistory(auditLog);
 
+        // ----- menus -----
         ConsoleInput input = new ConsoleInput();
         ReceptionistMenu receptionistMenu = new ReceptionistMenu(input, bookingService,
                 housekeepingService, roomRepository, bookingRepository, commandHistory);
-        receptionistMenu.run();
+        HousekeepingMenu housekeepingMenu = new HousekeepingMenu(input, housekeepingService);
+        ManagerMenu managerMenu = new ManagerMenu(input, priceService, bookingService, reportService,
+                standardPolicy, ramadanPolicy, payFast, globalPay);
+
+        new MainMenu(input, receptionistMenu, housekeepingMenu, managerMenu).run();
     }
 }
