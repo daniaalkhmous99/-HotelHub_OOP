@@ -59,7 +59,8 @@ public class Main {
                 system.getStandardPolicy(), system.getRamadanPolicy(),
                 system.getPayFast(), system.getGlobalPay());
 
-        new MainMenu(input, receptionistMenu, housekeepingMenu, managerMenu).run();
+        AcceptanceScenarioRunner scenarioRunner = new AcceptanceScenarioRunner(Main::buildSystem);
+        new MainMenu(input, receptionistMenu, housekeepingMenu, managerMenu, scenarioRunner).run();
     }
 
     // builds a complete, fresh system. Only Main creates the concrete objects.
