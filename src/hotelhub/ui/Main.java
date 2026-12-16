@@ -88,6 +88,9 @@ public class Main {
         ReportService reportService = new ReportService(bookingRepository, roomRepository);
         CommandHistory commandHistory = new CommandHistory(auditLog);
 
-        System.out.println("HotelHub is ready. Rooms loaded: " + roomRepository.findAll().size());
+        ConsoleInput input = new ConsoleInput();
+        ReceptionistMenu receptionistMenu = new ReceptionistMenu(input, bookingService,
+                housekeepingService, roomRepository, bookingRepository, commandHistory);
+        receptionistMenu.run();
     }
 }
