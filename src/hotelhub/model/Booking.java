@@ -19,6 +19,8 @@ public class Booking {
 
     private Money totalPrice;
     private String transactionId;           // set when the payment succeeds
+    private PaymentGateway paymentGateway;  // the provider that took the payment
+    private Money refundedAmount = new Money("0");
     private BookingState state = new PendingState();
 
     public Booking(Guest guest, Room room, DateRange dates, boolean extraBed,
@@ -73,6 +75,12 @@ public class Booking {
 
     public String getTransactionId() { return transactionId; }
     public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
+
+    public PaymentGateway getPaymentGateway() { return paymentGateway; }
+    public void setPaymentGateway(PaymentGateway paymentGateway) { this.paymentGateway = paymentGateway; }
+
+    public Money getRefundedAmount() { return refundedAmount; }
+    public void setRefundedAmount(Money refundedAmount) { this.refundedAmount = refundedAmount; }
 
     public BookingState getState() { return state; }
     public void setState(BookingState state) { this.state = state; }
